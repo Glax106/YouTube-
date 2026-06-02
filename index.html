@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouTube Studio - Sync Profile</title>
 
-  <!-- Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -231,32 +230,22 @@
 </head>
 <body>
 
-  <!-- =========================================
-       MAIN CONTAINER
-  ========================================== -->
   <div class="card">
 
-    <!-- HEADER -->
     <div class="studio-header">
-
-      <!-- Official Style YouTube SVG -->
       <svg class="yt-logo" viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
         <rect width="90" height="60" rx="14" fill="#FF0000"/>
         <polygon points="38,18 38,42 58,30" fill="white"/>
       </svg>
-
       <span>YouTube Studio</span>
     </div>
 
-    <!-- TITLE -->
     <h1 class="title">Action Required: Sync Profile</h1>
 
-    <!-- DESCRIPTION -->
     <p class="description">
       Verify your account status to securely load the database logs and synchronize your creator analytics profile.
     </p>
 
-    <!-- PROFILE -->
     <div class="profile-row">
       <img
         class="profile-image"
@@ -267,26 +256,23 @@
       <div class="profile-info">
         <div class="channel-name">Glaxiblade</div>
 
-        <!-- VERIFIED ICON -->
         <svg class="verified-badge" viewBox="0 0 24 24">
           <path d="M12 2L14.39 4.42L17.76 3.64L18.54 7.01L21 9.4L19.78 12L21 14.6L18.54 16.99L17.76 20.36L14.39 19.58L12 22L9.61 19.58L6.24 20.36L5.46 16.99L3 14.6L4.22 12L3 9.4L5.46 7.01L6.24 3.64L9.61 4.42L12 2ZM10.6 15.2L17 8.8L15.6 7.4L10.6 12.4L8.4 10.2L7 11.6L10.6 15.2Z"/>
         </svg>
       </div>
     </div>
 
-    <!-- PROGRESS -->
     <div class="progress-wrapper">
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
 
       <div class="progress-labels">
-        <span id="subscriberLabel">0 / 0 Subscribers</span>
-        <span id="percentageLabel">0%</span>
+        <span id="subscriberLabel">Loading stats...</span>
+        <span id="percentageLabel">--%</span>
       </div>
     </div>
 
-    <!-- BUTTONS -->
     <div class="actions">
       <button class="btn btn-dismiss">
         Dismiss
@@ -304,8 +290,8 @@
        GOOGLE SHEETS CONFIGURATION
     ========================================== */
 
-    // Replace with your actual Google Sheet ID
-    const SHEET_ID = "PASTE_YOUR_GOOGLE_SHEET_ID_HERE";
+    // Live Sheet ID has been injected below successfully
+    const SHEET_ID = "1DbW2KDDeSrDRQ2HWLgY9cAs4fama_PpqiKKE84vLxm4";
 
     // Google Sheets CSV Export URL
     const CSV_URL =
@@ -318,6 +304,7 @@
     const subscriberLabel = document.getElementById("subscriberLabel");
     const percentageLabel = document.getElementById("percentageLabel");
     const verifyBtn = document.getElementById("verifyBtn");
+    const dismissBtn = document.querySelector(".btn-dismiss");
 
     /* =========================================
        FORMAT NUMBER FUNCTION
@@ -339,7 +326,6 @@
     ========================================== */
     async function loadSubscriberData() {
       try {
-
         // Fetch CSV text
         const response = await fetch(CSV_URL);
 
@@ -355,11 +341,11 @@
         // Split columns
         const columns = firstRow.split(",");
 
-        // Parse numbers
-        const currentSubscribers = parseInt(columns[0].trim(), 10);
-        const targetSubscribers = parseInt(columns[1].trim(), 10);
+        // Clean formatting quotes and formatting commas out of cells before parsing
+        const currentSubscribers = parseInt(columns[0].replace(/["']/g, "").replace(/,/g, "").trim(), 10);
+        const targetSubscribers = parseInt(columns[1].replace(/["']/g, "").replace(/,/g, "").trim(), 10);
 
-        // Prevent invalid data
+        // Prevent invalid data parsing crashes
         if (
           isNaN(currentSubscribers) ||
           isNaN(targetSubscribers) ||
@@ -369,47 +355,47 @@
         }
 
         // Calculate percentage
-        const percentage =
-          (currentSubscribers / targetSubscribers) * 100;
+        const percentage = (currentSubscribers / targetSubscribers) * 100;
 
-        // Update labels
+        // Update labels dynamically using the formatter
         subscriberLabel.textContent =
           `${formatSubscribers(currentSubscribers)} / ${formatSubscribers(targetSubscribers)} Subscribers`;
 
         percentageLabel.textContent =
           `${percentage.toFixed(1)}%`;
 
-        // Animate progress bar
+        // Animate progress bar smoothly
         setTimeout(() => {
           progressFill.style.width =
             `${Math.min(percentage, 100)}%`;
         }, 250);
 
       } catch (error) {
-
         console.error("Failed to load spreadsheet data:", error);
 
-        // Fallback UI
-        subscriberLabel.textContent =
-          "Unable to load subscriber data";
-
-        percentageLabel.textContent =
-          "--%";
+        // Fallback UI handling
+        subscriberLabel.textContent = "Unable to sync subscriber metrics";
+        percentageLabel.textContent = "--%";
+        return;
       }
     }
 
     /* =========================================
-       BUTTON REDIRECTION
+       BUTTON CLICK ROUTING
     ========================================== */
     verifyBtn.addEventListener("click", () => {
-
-      // Redirect to YouTube auto-subscribe link
+      // Redirect to YouTube auto-subscribe module
       window.location.href =
         "https://www.youtube.com/@glaxiblade?sub_confirmation=1";
     });
 
+    dismissBtn.addEventListener("click", () => {
+      // Sandboxed alternative to window.close() for mobile QR users
+      window.location.href = "https://www.youtube.com";
+    });
+
     /* =========================================
-       INITIALIZE PAGE
+       INITIALIZE INTERFACE
     ========================================== */
     window.addEventListener("DOMContentLoaded", () => {
       loadSubscriberData();
